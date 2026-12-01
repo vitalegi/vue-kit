@@ -96,6 +96,8 @@ cd ../pathfinder/pathfinder-fe && pnpm link ../../vue-kit/packages/auth-cognito
 
 1. Ogni modifica a un pacchetto da rilasciare include un changeset (`pnpm changeset`: tipo patch/minor/major e una riga di descrizione).
 2. Al merge su `main`, la workflow **Release** apre o aggiorna la PR "Version Packages", con versioni e CHANGELOG aggiornati.
-3. Quando quella PR viene unita, la workflow pubblica su GitHub Packages le versioni nuove.
+3. Quando quella PR viene unita, la workflow pubblica su GitHub Packages le versioni nuove, con un tag git e una GitHub Release per ciascuna.
+
+La pubblicazione usa il `GITHUB_TOKEN` della workflow (permesso `packages: write`): nessun secret da configurare.
 
 Le app fissano la versione e aggiornano quando vogliono.

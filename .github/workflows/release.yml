@@ -1,7 +1,8 @@
 name: Release
 
 # Su main: se ci sono changeset apre (o aggiorna) la PR "Version Packages";
-# quando quella PR viene unita, pubblica su GitHub Packages le versioni non ancora pubblicate.
+# quando quella PR viene unita, pubblica su GitHub Packages le versioni non ancora pubblicate,
+# con un tag git e una GitHub Release per ogni versione.
 on:
   push:
     branches: [main]
