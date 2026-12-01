@@ -111,7 +111,7 @@ Un pezzo entra nel kit quando serve ad almeno due app.
 
 ### Distribuzione e versioni
 
-- **Pubblicazione**: su **npmjs.com**, pacchetti pubblici sotto lo scope `@vitalegi` (non contengono segreti: domini e client id stanno nelle variabili delle app). Si installano senza token né `.npmrc`, sul PC, in CI e nelle sessioni cloud. Ogni versione ha la provenance di npm. [superato] GitHub Packages: richiedeva un token anche per installare.
+- **Pubblicazione**: su **GitHub Packages** (registry npm privato del tuo account). Ogni progetto lo legge con un `.npmrc` versionato che contiene solo il registry (`@vitalegi:registry=https://npm.pkg.github.com`); il token _classic_ con scope `read:packages` sta nella configurazione utente: `~/.npmrc` sul PC, `actions/setup-node` con `registry-url` nella CI (dettagli nel README di vue-kit).
 - **Versioni**: semver, una per pacchetto, gestite con **Changesets**. Ogni app fissa la versione e aggiorna quando vuole.
 - **Test**: nel kit, con la stessa disciplina delle app. Le app non ritestano il kit, ma solo come lo usano.
 - **Sviluppo in parallelo**: kit e app insieme con `pnpm link`, senza pubblicare.
@@ -138,9 +138,9 @@ Esito del pilota su pathfinder-fe (2026-11-27):
   - la variante `outline` di Nuxt UI ha lo sfondo bianco: sui fondi scuri (viewer) serve uno stile scoped trasparente.
 - [x] **Peso del bundle**: JS da 518 a 781 KB (gzip da 130 a 252 KB), CSS da 23 a 221 KB (gzip da 7 a 30 KB). La `dist` complessiva scende da 1,22 a 1,05 MB perché spariscono i font di primeicons. Circa +145 KB gzip: accettabile per un'app installata, ma da tenere d'occhio. Il CSS cresce perché Tailwind genera le classi di tutti i componenti Nuxt UI, non solo di quelli usati.
 - [x] **`UDrawer` su iPhone**: swipe verso l'alto per chiudere verificato (eventi touch in emulazione iPhone 15 Pro), scroll interno con `max-h-[80vh]` sul contenuto. Il drawer non ha un pulsante di chiusura: aggiunto nell'header per il desktop. Safe area: aggiunto `pt-[env(safe-area-inset-top)]` (il drawer parte dall'alto), da verificare sul telefono reale nella PWA installata, perché l'emulazione non simula il notch.
-- [x] **Vitest nelle app con i pacchetti `@vitalegi`**: emerso nel pilota (la `dist` aveva import interni senza estensione). Corretto nel kit prima della pubblicazione su npm: import `.js`, `NodeNext` e controllo `pnpm check:dist`. Il workaround `test.server.deps.inline` in pathfinder-fe si può togliere dopo l'installazione da npm.
+- [x] **Vitest nelle app con i pacchetti `@vitalegi`**: emerso nel pilota (la `dist` aveva import interni senza estensione). Corretto nel kit nella 0.1.1: import `.js`, `NodeNext` e controllo `pnpm check:dist`. Il workaround `test.server.deps.inline` in pathfinder-fe si toglie passando alla 0.1.1.
 - [ ] Tema scuro: il viewer di pathfinder è scuro, il resto dell'app no; decidere se supportare `prefers-color-scheme`.
-- [x] Dove pubblicare il kit: npm pubblico (deciso il 2026-11-27).
+- [x] Dove pubblicare il kit: GitHub Packages (npm pubblico scartato).
 
 ## 8. Rischi
 
