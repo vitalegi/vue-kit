@@ -16,16 +16,46 @@ In programma (vedi `docs/frontend-stack.md`, §5): `@vitalegi/ui-theme`, `@vital
 
 I pacchetti sono pubblicati su **GitHub Packages**. Nell'app:
 
-1. Aggiungi un file `.npmrc` (versionato, senza segreti):
+1. Aggiungi all'app un file `.npmrc` versionato con **solo** il registry:
+
+   ```
+   @vitalegi:registry=https://npm.pkg.github.com
+   ```
+
+   Il token non va nel `.npmrc` del repository: pnpm 12 ignora le credenziali con variabili d'ambiente nei file versionati (`Ignored project-level auth setting`), e yarn 1 si ferma se la variabile non è definita.
+
+2. **Sul PC** metti il token nella configurazione utente, `~/.npmrc` (Windows: `C:\Users\<utente>\.npmrc`):
 
    ```
    @vitalegi:registry=https://npm.pkg.github.com
    //npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
    ```
 
-2. Imposta la variabile `GITHUB_PACKAGES_TOKEN` sul PC di build e nella CI. Serve un token GitHub _classic_ con lo scope `read:packages`: i token fine-grained non funzionano con il registry npm di GitHub Packages.
+   e imposta la variabile `GITHUB_PACKAGES_TOKEN` (Windows: `setx GITHUB_PACKAGES_TOKEN "ghp_..."`, poi un nuovo terminale). Serve un token GitHub _classic_ con lo scope `read:packages`: i token fine-grained non funzionano con il registry npm di GitHub Packages. La riga del registry rende `@vitalegi/*` raggiungibile anche fuori dai progetti (es. `pnpm view`).
 
-3. Installa: `pnpm add @vitalegi/auth-cognito`.
+3. **Nella CI** (GitHub Actions) è `actions/setup-node` a scrivere il token nella configurazione utente:
+
+   ```yaml
+   permissions:
+     contents: read
+     packages: read
+
+   jobs:
+     build:
+       env:
+         NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+       steps:
+         - uses: actions/setup-node@v7
+           with:
+             registry-url: https://npm.pkg.github.com
+             scope: '@vitalegi'
+   ```
+
+   Il `GITHUB_TOKEN` di un'app legge i pacchetti solo se il repository è stato aggiunto in **Package settings → Manage Actions access** di ciascun pacchetto (ruolo Read).
+
+4. **Dependabot** non può usare il `GITHUB_TOKEN`: serve un registry in `.github/dependabot.yml` con un secret di Dependabot (es. `VITALEGI_PACKAGES_TOKEN`; i nomi non possono iniziare con `GITHUB_`). Esempio in `vitalegi/mangar`.
+
+5. Installa: `pnpm add @vitalegi/auth-cognito`.
 
 La build dell'immagine Docker sul Raspberry usa la `dist/` già compilata sul PC, quindi lì non serve nessun token.
 
