@@ -111,7 +111,7 @@ Un pezzo entra nel kit quando serve ad almeno due app.
 
 ### Distribuzione e versioni
 
-- **Pubblicazione**: su **GitHub Packages** (registry npm privato del tuo account). Ogni progetto lo legge con un `.npmrc` (`@vitalegi:registry=https://npm.pkg.github.com`) e un token _classic_ con scope `read:packages`, sul PC di build e nella CI (dettagli nel README di vue-kit).
+- **Pubblicazione**: su **GitHub Packages** (registry npm privato del tuo account). Ogni progetto lo legge con un `.npmrc` versionato che contiene solo il registry (`@vitalegi:registry=https://npm.pkg.github.com`); il token _classic_ con scope `read:packages` sta nella configurazione utente: `~/.npmrc` sul PC, `actions/setup-node` con `registry-url` nella CI (dettagli nel README di vue-kit).
 - **Versioni**: semver, una per pacchetto, gestite con **Changesets**. Ogni app fissa la versione e aggiorna quando vuole.
 - **Test**: nel kit, con la stessa disciplina delle app. Le app non ritestano il kit, ma solo come lo usano.
 - **Sviluppo in parallelo**: kit e app insieme con `pnpm link`, senza pubblicare.
@@ -134,7 +134,7 @@ Un pezzo entra nel kit quando serve ad almeno due app.
 - [ ] Peso del bundle rispetto a PrimeVue.
 - [ ] `UDrawer` su iPhone: swipe, safe area, scroll interno (pannello filtri).
 - [ ] Tema scuro: il viewer di pathfinder è scuro, il resto dell'app no; decidere se supportare `prefers-color-scheme`.
-- [ ] Dove pubblicare il kit: GitHub Packages o npm pubblico.
+- [x] Dove pubblicare il kit: GitHub Packages (npm pubblico scartato).
 
 ## 8. Rischi
 
