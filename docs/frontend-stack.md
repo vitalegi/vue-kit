@@ -121,8 +121,8 @@ Un pezzo entra nel kit quando serve ad almeno due app.
 | Fase | Cosa                                                                                                                                                                                                                                                                                      | Perché in quest'ordine                                                         |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | 1    | **Pilota su pathfinder-fe**: Nuxt UI + Tailwind al posto di PrimeVue (Button, Checkbox, SelectButton, Menu, Drawer, Accordion). _Stato (2026-11-27): fatto, con `api-client` e `auth-cognito` adottati; manca solo il lockfile, da rigenerare dopo la pubblicazione dei pacchetti su npm_ | È il più piccolo, valida le assunzioni aperte e toglie il banner della licenza |
-| 2    | **Creazione di `vue-kit`** con `api-client` e `auth-cognito` estratti da pathfinder e spesucce. _Stato: pacchetti 0.1.0 pronti e testati, non ancora pubblicati né adottati dalle app_                                                                                                    | Il codice c'è già ed è quasi identico                                          |
-| 3    | **spesucce-fe** su Nuxt UI e vue-kit                                                                                                                                                                                                                                                      | È il più ricco di componenti: è il vero banco di prova della libreria          |
+| 2    | **Creazione di `vue-kit`** con `api-client` e `auth-cognito` estratti da pathfinder e spesucce. _Stato (2026-12-02): 0.1.1 pubblicata su GitHub Packages e adottata da pathfinder-fe e spesucce-fe_                                                                                       | Il codice c'è già ed è quasi identico                                          |
+| 3    | **spesucce-fe** su Nuxt UI e vue-kit. _Stato (2026-12-02): fatto, con `api-client` e `auth-cognito` 0.1.1; esito in §7_                                                                                                                                                                   | È il più ricco di componenti: è il vero banco di prova della libreria          |
 | 4    | **mangar-fe**: da Quasar CLI a Vite, Nuxt UI, vue-kit e SSO Cognito                                                                                                                                                                                                                       | È il lavoro più grande (build e auth insieme)                                  |
 | 5    | **Nuovi progetti** partono da un template `vitalegi/web-template` (Vite + stack + vue-kit già configurati)                                                                                                                                                                                |                                                                                |
 
@@ -141,6 +141,34 @@ Esito del pilota su pathfinder-fe (2026-11-27):
 - [x] **Vitest nelle app con i pacchetti `@vitalegi`**: emerso nel pilota (la `dist` aveva import interni senza estensione). Corretto nel kit nella 0.1.1: import `.js`, `NodeNext` e controllo `pnpm check:dist`. Il workaround `test.server.deps.inline` in pathfinder-fe si toglie passando alla 0.1.1.
 - [ ] Tema scuro: il viewer di pathfinder è scuro, il resto dell'app no; decidere se supportare `prefers-color-scheme`.
 - [x] Dove pubblicare il kit: GitHub Packages (npm pubblico scartato).
+
+### Esito della migrazione di spesucce-fe (2026-12-02)
+
+Confermati gli accorgimenti del pilota (layer `base`, titoli dopo il preflight, `#app` con `isolate`) e il CSP
+invariato: la build di produzione servita con il CSP di `nginx.conf` non dà violazioni né richieste esterne. Emersi in
+più, da ripetere nelle altre app:
+
+- **Icone usate nei file `.ts`**: la scansione di `icon.clientBundle.scan` legge di default solo
+  `**/*.{vue,jsx,tsx,md,mdc,mdx,yml,yaml}`. Le icone scritte in un `.ts` (in spesucce le sezioni di `navigation.ts`)
+  non finiscono nella build e il browser le chiede a `api.iconify.design`, che il CSP blocca. Soluzione:
+  `scan: { globInclude: ['src/**/*.{vue,ts}'], globExclude: ['node_modules', 'dist', '**/__tests__/**'] }`.
+- **Grafici con vue-chartjs**: i componenti `Bar`/`Line` non hanno nome, quindi nei test non si sostituiscono con gli
+  `stubs` per nome. Conviene avvolgerli in componenti dell'app (`BarChart.vue`, `LineChart.vue`) che registrano anche
+  le sole parti di Chart.js usate (niente `chart.js/auto`). A differenza del `Chart` di PrimeVue, vue-chartjs aggiorna
+  il grafico esistente invece di ricrearlo a ogni cambio di `data`/`options`.
+- **Modali nei test**: con `stubs: { teleport: true }` il contenuto di `UModal` non viene renderizzato. Meglio il
+  teleport reale, `enableAutoUnmount(afterEach)` nel setup dei test e la lettura dal body
+  (`new DOMWrapper(document.body)`).
+- **Conferme**: Nuxt UI non ha un servizio come `ConfirmationService`. In spesucce: un composable con lo stato condiviso
+  (`useConfirm().require({ header, message, acceptLabel, danger, accept, reject })`) e un solo `UModal` montato in
+  `App`; nei test si sostituisce il composable con `vi.mock`. Candidato al kit se serve anche a un'altra app.
+- **Select con le anagrafiche**: `USelect`/`USelectMenu` interpretano il campo `type` delle voci (separatori, etichette),
+  quindi oggetti di dominio con un campo `type` (es. categorie) vanno ridotti a `{ id, name }`. I modelli `null`
+  vanno passati come `undefined`.
+- **Date e importi**: per le date il selettore nativo (`UInput type="date"`, ruota delle date su iPhone) al posto di
+  `UInputDate`, così i form restano su `Date`; gli importi con `UInputNumber` (`locale="it-IT"`, due decimali, senza
+  pulsanti +/-).
+- **Peso**: CSS da ~23 a 218 KB (28 KB gzip), in linea con il pilota.
 
 ## 8. Rischi
 
