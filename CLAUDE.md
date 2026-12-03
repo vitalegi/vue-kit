@@ -2,7 +2,7 @@
 
 Workspace pnpm con il codice condiviso dai frontend Vue di vitalegi (pathfinder-fe, spesucce-fe, mangar-fe e i prossimi).
 
-- **Stack comune e assunzioni**: [`docs/frontend-stack.md`](docs/frontend-stack.md). È il documento di riferimento per tutti i frontend: va tenuto aggiornato qui, e i `CLAUDE.md` dei singoli progetti puntano a questo file.
+- **Stack comune e assunzioni**: `docs/frontend-stack.md` in [`vitalegi/platform-3`](https://github.com/vitalegi/platform-3/blob/main/docs/frontend-stack.md) (privato), con stack backend, architettura e convenzioni comuni. Le novità sullo stack frontend (es. accorgimenti emersi migrando un'app) si scrivono lì, non qui.
 - **Uso, sviluppo e rilasci**: [`README.md`](README.md).
 
 ## Pacchetti
