@@ -1,7 +1,7 @@
 # vue-kit
 
 Codice condiviso dai frontend Vue di vitalegi: pathfinder, spesucce, mangar e i prossimi.
-Lo stack comune e le assunzioni generali sono in [`docs/frontend-stack.md`](docs/frontend-stack.md).
+Lo stack comune e le assunzioni generali sono in [`vitalegi/platform-3`, `docs/frontend-stack.md`](https://github.com/vitalegi/platform-3/blob/main/docs/frontend-stack.md).
 
 ## Pacchetti
 
@@ -10,7 +10,7 @@ Lo stack comune e le assunzioni generali sono in [`docs/frontend-stack.md`](docs
 | [`@vitalegi/api-client`](packages/api-client)     | Wrapper su `fetch`: autenticazione, un solo refresh per più 401 contemporanei, sessione scaduta, `ApiError` |
 | [`@vitalegi/auth-cognito`](packages/auth-cognito) | Login PKCE sulla Hosted UI di Cognito: store Pinia, guard del router, client API autenticato                |
 
-In programma (vedi `docs/frontend-stack.md`, §5): `@vitalegi/ui-theme`, `@vitalegi/eslint-config`, `@vitalegi/tsconfig`.
+In programma (vedi [stack frontend](https://github.com/vitalegi/platform-3/blob/main/docs/frontend-stack.md), §5): `@vitalegi/ui-theme`, `@vitalegi/eslint-config`, `@vitalegi/tsconfig`.
 
 ## Usare i pacchetti in un'app
 
