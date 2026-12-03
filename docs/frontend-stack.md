@@ -30,6 +30,12 @@ Ogni correzione va fatta due volte, e diventeranno tre con mangar sul SSO.
 - **Sicurezza**: CSP restrittiva. Nessuna risorsa da CDN esterni (font, icone, script), tutto incluso nella build.
 - **Deploy**: build sul PC, statici serviti da nginx unprivileged sul Raspberry dietro Cloudflare Tunnel, deploy manuale. L'header CSP va scritto su una sola riga.
 - **Offline**: nessun service worker che fa cache di default. La cache è lasciata al browser; un eventuale worker esiste solo come kill switch.
+  - **Eccezione: spesucce-fe** (FE-19, 03/12/2026), che deve aprirsi e accettare nuove operazioni anche senza rete
+    (budget-buddy era offline-first). Ha un service worker con la cache dell'app generato in build senza librerie
+    (`build/serviceWorker.ts`: elenco dei file della build e versione per build, navigazione prima dalla rete, `/api`
+    mai in cache), la cache delle risposte GET in localStorage, una coda delle nuove operazioni e una modalità offline
+    dell'ultimo utente collegata a `installAuthGuard`. Dettagli in `spesucce-fe/docs/architecture.md`. Se un'altra app
+    ne avrà bisogno, i pezzi generici (plugin del service worker, cache, coda) sono candidati al kit.
 
 ## 3. Lo stack
 
