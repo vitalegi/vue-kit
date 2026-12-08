@@ -16,15 +16,41 @@ Un pezzo di codice entra nel kit solo se serve ad almeno due app. Restano nelle 
 - i componenti specifici di una singola app;
 - le variabili d'ambiente.
 
-## Regole di lavoro
+<!-- standard:inizio — copia di platform-3/docs/claude-md-standard.md: modificare lì, non qui -->
+## Regole comuni
 
-- **Richieste ambigue**: se una richiesta non è chiara, fermarsi e chiedere prima di lavorare. Se si può leggere in più modi che portano a lavoro diverso, fare una domanda breve con le opzioni, anche se una lettura sembra la più probabile. Sui dettagli con una scelta ovvia procedere, e dirlo.
+**Richieste**
+- Richieste non chiare: **fermarsi e chiedere prima di lavorare**, con una domanda breve e le opzioni, anche se una
+  lettura sembra la più probabile. Sui dettagli con una scelta ovvia si procede e si dice quale scelta è stata fatta.
+  Le attività automatiche (es. l'aggiornamento delle librerie) non hanno nessuno a cui chiedere: scelgono l'opzione
+  più prudente e la segnalano nel riepilogo.
+
+**Git**
+- Prima di staccare un branch: `git fetch` e allineare a `origin/main`. Un branch già mergiato non si riusa: si riparte da `main`.
+- Prima di aprire una PR: `git fetch` e controllare di essere allineati a `origin/main` (rebase o merge), poi rilanciare i controlli.
+- Preferire **un solo argomento per PR**; la PR segue il template del repository. Il merge lo fa il proprietario.
+- Messaggi di commit in inglese.
+
+**Test**
 - **TDD**: prima il test che fallisce, poi il codice.
+- Un test verifica un **effetto** del codice (risposta, stato del database, calcolo, chiamata con parametri calcolati,
+  gestione di un errore), con asserzioni sensate; mai solo i dati preparati dal test, mai scritto per alzare la coverage.
+  Ogni test ha almeno un'asserzione.
+- Mai saltare, disabilitare o mettere in quarantena un test per avere la CI verde: si corregge il test o il codice.
+- Prima di ogni commit si eseguono i controlli locali del repository (comandi in questo file).
+
+**Dipendenze, documentazione, segreti**
+- Nuove librerie o estensioni: **chiedere prima** (licenza MIT o Apache-2.0, nessuna chiave di licenza).
+- La documentazione di una funzionalità va nello stesso commit.
+- Mai segreti nei file. Nei repository pubblici nessuna informazione sull'infrastruttura (host, domini, ID, percorsi).
+- Date in UTC; gli orari dati al proprietario sono in Europe/Rome (con CET/CEST).
+<!-- standard:fine -->
+
+## Regole specifiche
+
 - **Struttura dei test**: blocchi annidati `describe('given …')` / `describe('when …')` / `it('then …')`, in `src/__tests__/` accanto al codice.
-- **Contenuto dei test**: ogni test ha almeno un'asserzione e verifica un comportamento del codice, mai solo i dati messi nei mock.
 - **Mock**: tipizzati (`vi.fn<typeof fetch>()`), come richiede oxlint.
 - **Rilasci**: ogni modifica a un pacchetto da rilasciare include un **changeset** (`pnpm changeset`). Le modifiche incompatibili sono `major` e vanno descritte nel changeset con le istruzioni di migrazione per le app.
-- **Dipendenze nuove**: chiedere prima di aggiungerle. Solo licenze MIT o Apache-2.0, nessuna che richieda una chiave di licenza.
 - **Controlli**: prima di ogni commit `pnpm check` (formattazione, lint, type-check, test, build).
 - **Documentazione**: i README dei pacchetti descrivono API e opzioni, e si aggiornano nello stesso commit della modifica.
 - **Lingua**: documentazione e commenti in italiano, messaggi di commit in inglese.
