@@ -3,3 +3,5 @@ coverage
 pnpm-lock.yaml
 CHANGELOG.md
 .github
+# contiene la copia dello standard di platform-3: non va riformattata
+CLAUDE.md
