@@ -1,6 +1,6 @@
 {
   "name": "@vitalegi/auth-cognito",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Login PKCE sulla Hosted UI di Cognito per app Vue: store Pinia, guard del router e client API autenticato",
   "license": "MIT",
   "author": "vitalegi",
