@@ -96,7 +96,7 @@ describe('defineAuthStore', () => {
       const redirect = await auth.handleCallback('code-1', state)
 
       const [, init] = callsTo('/api/auth/callback')[0] ?? []
-      expect(JSON.parse(String(init?.body))).toEqual({ code: 'code-1', codeVerifier: verifier })
+      expect(JSON.parse(String(init?.body))).toEqual({ code: 'code-1', code_verifier: verifier })
       expect(init?.credentials).toBe('include')
       expect(auth.accessToken).toBe('access-1')
       expect(auth.idToken).toBe('id-1')
