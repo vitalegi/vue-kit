@@ -13,7 +13,7 @@ Dipendenze richieste nell'app (peer dependencies): `vue`, `pinia`, `vue-router`.
 - **Login.** Navigazione verso la Hosted UI con `code_challenge` (S256) e `state` casuale. Verifier, state e pagina da riaprire restano in `sessionStorage`.
 - **Callback.** La pagina `/callback` del frontend passa `code` e `state` a `handleCallback`, che:
   1. verifica lo `state`;
-  2. scambia il codice tramite il backend (`POST /api/auth/callback`);
+  2. scambia il codice tramite il backend (`POST /api/auth/callback` con body `{ code, code_verifier }`);
   3. carica l'utente (`GET /api/auth/me`);
   4. restituisce la pagina da riaprire.
 - **Token.** Restano **solo in memoria**. Dopo un ricaricamento la sessione si ripristina dal cookie di refresh httpOnly gestito dal backend (`POST /api/auth/refresh`). Chiamate di refresh contemporanee condividono la stessa richiesta.

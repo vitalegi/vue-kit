@@ -1,5 +1,5 @@
 export interface AuthEndpoints {
-  /** POST { code, codeVerifier } → { access_token, id_token }; il backend imposta il cookie di refresh. */
+  /** POST { code, code_verifier } → { access_token, id_token }; il backend imposta il cookie di refresh. */
   callback: string
   /** POST con il cookie di refresh → { access_token, id_token }. */
   refresh: string

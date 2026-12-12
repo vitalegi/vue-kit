@@ -105,7 +105,7 @@ export function defineAuthStore<TUser = unknown>(config: CognitoAuthConfig) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ code, codeVerifier: verifier }),
+        body: JSON.stringify({ code, code_verifier: verifier }),
       })
       if (!response.ok) throw new Error('Callback fallito')
 
