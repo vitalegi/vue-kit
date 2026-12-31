@@ -14,48 +14,13 @@ In programma (vedi [stack frontend](https://github.com/vitalegi/platform-3/blob/
 
 ## Usare i pacchetti in un'app
 
-I pacchetti sono pubblicati su **GitHub Packages**. Nell'app:
+I pacchetti sono pubblicati su **npmjs.com** (registry predefinito, accesso pubblico): nell'app basta installarli, senza `.npmrc`, token né permessi particolari nella CI né in Dependabot.
 
-1. Aggiungi all'app un file `.npmrc` versionato con **solo** il registry:
+```bash
+pnpm add @vitalegi/auth-cognito
+```
 
-   ```
-   @vitalegi:registry=https://npm.pkg.github.com
-   ```
-
-   Il token non va nel `.npmrc` del repository: pnpm 12 ignora le credenziali con variabili d'ambiente nei file versionati (`Ignored project-level auth setting`), e yarn 1 si ferma se la variabile non è definita.
-
-2. **Sul PC** metti il token nella configurazione utente, `~/.npmrc` (Windows: `C:\Users\<utente>\.npmrc`):
-
-   ```
-   @vitalegi:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
-   ```
-
-   e imposta la variabile `GITHUB_PACKAGES_TOKEN` (Windows: `setx GITHUB_PACKAGES_TOKEN "ghp_..."`, poi un nuovo terminale). Serve un token GitHub _classic_ con lo scope `read:packages`: i token fine-grained non funzionano con il registry npm di GitHub Packages. La riga del registry rende `@vitalegi/*` raggiungibile anche fuori dai progetti (es. `pnpm view`).
-
-3. **Nella CI** (GitHub Actions) è `actions/setup-node` a scrivere il token nella configurazione utente:
-
-   ```yaml
-   permissions:
-     contents: read
-     packages: read
-
-   jobs:
-     build:
-       env:
-         NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-       steps:
-         - uses: actions/setup-node@v7
-           with:
-             registry-url: https://npm.pkg.github.com
-             scope: '@vitalegi'
-   ```
-
-   Il `GITHUB_TOKEN` di un'app legge i pacchetti solo se il repository è stato aggiunto in **Package settings → Manage Actions access** di ciascun pacchetto (ruolo Read).
-
-4. **Dependabot** non può usare il `GITHUB_TOKEN`: serve un registry in `.github/dependabot.yml` con un secret di Dependabot (es. `VITALEGI_PACKAGES_TOKEN`; i nomi non possono iniziare con `GITHUB_`). Esempio in `vitalegi/mangar`.
-
-5. Installa: `pnpm add @vitalegi/auth-cognito`.
+Le versioni fino a `0.1.1` (`api-client`) e `1.0.0` (`auth-cognito`) sono anche su GitHub Packages; le app che le usano di lì passano a npmjs.com rimuovendo il registry `@vitalegi` dal `.npmrc` e rigenerando il lockfile (il lockfile contiene l'indirizzo da cui è stato scaricato il pacchetto).
 
 La build dell'immagine Docker sul Raspberry usa la `dist/` già compilata sul PC, quindi lì non serve nessun token.
 
@@ -96,8 +61,8 @@ cd ../pathfinder/pathfinder-fe && pnpm link ../../vue-kit/packages/auth-cognito
 
 1. Ogni modifica a un pacchetto da rilasciare include un changeset (`pnpm changeset`: tipo patch/minor/major e una riga di descrizione).
 2. Al merge su `main`, la workflow **Release** apre o aggiorna la PR "Version Packages", con versioni e CHANGELOG aggiornati.
-3. Quando quella PR viene unita, la workflow pubblica su GitHub Packages le versioni nuove, con un tag git e una GitHub Release per ciascuna.
+3. Quando quella PR viene unita, la workflow pubblica su npmjs.com le versioni nuove, con un tag git e una GitHub Release per ciascuna.
 
-La pubblicazione usa il `GITHUB_TOKEN` della workflow (permesso `packages: write`): nessun secret da configurare.
+La pubblicazione usa il **Trusted Publishing** di npm (OIDC, permesso `id-token: write`): nessun token da salvare, e i pacchetti escono con la provenienza (provenance) verificabile. Va attivato una volta per pacchetto su npmjs.com (Settings → Trusted Publisher → GitHub Actions: organizzazione/utente `vitalegi`, repository `vue-kit`, workflow `release.yml`), dopo che il pacchetto esiste. Un pacchetto nuovo si pubblica la prima volta a mano (`npm publish --access public` dalla cartella del pacchetto, con la 2FA), poi si configura il Trusted Publisher.
 
 Le app fissano la versione e aggiornano quando vogliono.

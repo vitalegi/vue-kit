@@ -1,8 +1,8 @@
 name: Release
 
 # Su main: se ci sono changeset apre (o aggiorna) la PR "Version Packages";
-# quando quella PR viene unita, pubblica su GitHub Packages le versioni non ancora pubblicate,
-# con un tag git e una GitHub Release per ogni versione.
+# quando quella PR viene unita, pubblica su npmjs.com le versioni non ancora pubblicate, con un tag git e una
+# GitHub Release per ogni versione. La pubblicazione usa il Trusted Publishing di npm (OIDC): nessun token salvato.
 on:
   push:
     branches: [main]
@@ -12,7 +12,7 @@ concurrency: release-${{ github.ref }}
 permissions:
   contents: write
   pull-requests: write
-  packages: write
+  id-token: write
 
 jobs:
   release:
@@ -22,10 +22,10 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          # il Trusted Publishing richiede npm >= 11.5.1, incluso in Node 24
+          node-version: 24
           cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: '@vitalegi'
+          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       # v2: commit e tag (uno per pacchetto e versione) vengono pushati tramite l'API di GitHub,
       # con una GitHub Release per ogni versione pubblicata
@@ -36,4 +36,4 @@ jobs:
           pr-title: 'Version Packages'
           commit-message: 'Version Packages'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
