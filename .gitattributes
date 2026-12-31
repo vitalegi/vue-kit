@@ -1,0 +1,2 @@
+# I file di testo restano LF anche nei checkout Windows: Prettier controlla endOfLine "lf" e con CRLF segnala tutti i file
+* text=auto eol=lf
