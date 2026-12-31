@@ -59,4 +59,4 @@ Un pezzo di codice entra nel kit solo se serve ad almeno due app. Restano nelle 
 
 - Nei test e nel type-check i pacchetti del workspace si risolvono dai sorgenti (alias in `vitest.config.ts`, `paths` nei `tsconfig.json`). Il build usa `dist/` (`tsconfig.build.json`).
 - Output ESM valido anche per Node: gli import relativi nei sorgenti hanno l'estensione `.js` (`moduleResolution: NodeNext`, che dà errore se manca). `pnpm check:dist` importa la `dist` con Node puro e fallisce se un pacchetto non si carica.
-- Gli script della root filtrano i pacchetti con `--filter './packages/*'`. Gli apici servono: senza, la shell espande il glob.
+- Gli script della root filtrano i pacchetti con `--filter "./packages/*"` (nel `package.json` le virgolette sono precedute da `\`, perché stanno dentro una stringa JSON). Le virgolette doppie servono: senza, la shell espande il glob; gli apici singoli non vanno bene perché `cmd.exe` di Windows (la shell degli script di pnpm) non li riconosce e il filtro non trova nessun pacchetto.
