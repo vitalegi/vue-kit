@@ -2,8 +2,15 @@ name: CI
 
 on:
   pull_request:
+    # le PR che toccano solo la documentazione non fanno partire la CI (i changeset in .changeset/ la fanno partire)
+    paths-ignore:
+      - '*.md'
+      - 'packages/*/README.md'
   push:
     branches: [main]
+    paths-ignore:
+      - '*.md'
+      - 'packages/*/README.md'
 
 jobs:
   check:
